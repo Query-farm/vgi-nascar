@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## 0.3.1 (2026-11-29)
+
+- Docker image: the `vgi` user gets a writable home (`/home/vgi`, `HOME` set explicitly) instead of
+  the root-owned `/app`. The worker writes state under `$HOME/.local`, so every query in the
+  published image failed with `PermissionError: '/app/.local'` (Orchard hosted mode included).
+  The image still runs as the non-root `vgi` user.
+
 ## 0.3.0 (2026-11-25)
 
 - Speaks VGI protocol 3.4: require vgi-python `>=0.55.1,<0.56`; uv.lock re-locked. This release

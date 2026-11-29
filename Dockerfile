@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM python:3.14-slim
 
-ARG VERSION=0.2.3
+ARG VERSION=0.3.1
 ARG GIT_COMMIT=unknown
 ARG SOURCE_URL=https://github.com/Query-farm/vgi-nascar
 
@@ -12,10 +12,14 @@ LABEL org.opencontainers.image.title="vgi-nascar" \
       org.opencontainers.image.revision="${GIT_COMMIT}" \
       org.opencontainers.image.licenses="MIT"
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+ENV HOME=/home/vgi \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN groupadd --system vgi && useradd --system --gid vgi --home-dir /app vgi
+# The worker writes per-user state under $HOME (vgi-python keeps ~/.local/state/vgi, caches go
+# to ~/.cache), so vgi gets a real home it owns. /app stays root-owned and read-only.
+RUN groupadd --system vgi \
+    && useradd --system --gid vgi --create-home --home-dir /home/vgi --shell /usr/sbin/nologin vgi
 WORKDIR /app
 
 COPY pyproject.toml README.md LICENSE ./
